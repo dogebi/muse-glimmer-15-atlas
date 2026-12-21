@@ -1,0 +1,8 @@
+{
+  "name": "muse-glimmer-15-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --check app.js && node scripts/verify.cjs"
+  }
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- Muse Glimmer 1.5 모델의 구조와 GGUF 배포 파일을 탐색하는 정적 아틀라스 -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a101c">
+  <meta name="description" content="Muse Glimmer 1.5 30B의 구조, GGUF 파일, 메모리 계획과 벤치마크를 근거와 함께 살펴보는 아틀라스">
+  <title>Muse Glimmer 1.5 · Model Atlas</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#overview">본문으로 이동</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="Muse Glimmer 아틀라스 처음으로"><span class="brand-icon" aria-hidden="true">✦</span><span>MUSE <strong>GLIMMER</strong><small>MODEL ATLAS / 1.5</small></span></a>
+      <nav class="topnav" aria-label="주요 섹션"><a href="#architecture">구조</a><a href="#files">GGUF</a><a href="#benchmarks">평가</a><a href="#sources">출처</a></nav>
+      <a class="source-pill" href="https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF" target="_blank" rel="noopener noreferrer">HF 원본 ↗</a>
+    </header>
+
+    <main>
+      <section id="overview" class="hero section">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> META OPEN WEIGHTS <span class="divider">/</span> UNSLOTH GGUF</p>
+          <h1>긴 문맥을 보는<br><em>30B</em> 로컬 모델.</h1>
+          <p class="hero-lede">Muse Glimmer 1.5는 코드와 도구 작업을 겨냥한 dense 비전 모델입니다. 텍스트·이미지·비디오를 입력받고 텍스트를 출력합니다. 이 아틀라스는 모델 카드의 주장과 실제 GGUF 파일 목록을 한 화면에서 대조합니다.</p>
+          <div class="hero-links"><a class="button primary" href="#architecture">구조 탐색하기 <span>↗</span></a><a class="button ghost" href="#files">다운로드 파일 보기 <span>↓</span></a></div>
+          <p class="caption">원본 모델의 구조와 평가를 설명하는 정적 시각화입니다. 가중치나 추론 엔진은 포함하지 않습니다.</p>
+        </div>
+        <div class="hero-visual" role="img" aria-label="52개 레이어와 비전 인코더를 표현한 추상 모델 구조 그림">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div>
+          <div class="hero-grid" id="hero-grid" aria-hidden="true"></div>
+          <div class="visual-badge badge-top"><b>52</b><span>TRANSFORMER<br>LAYERS</span></div>
+          <div class="visual-badge badge-bottom"><b>1M+</b><span>CONTEXT<br>TOKENS</span></div>
+          <div class="visual-foot">39 LOCAL <i></i> 13 GLOBAL <i></i> 1 VISION ENCODER</div>
+        </div>
+      </section>
+
+      <section class="metric-band" aria-label="모델 핵심 사양">
+        <div><span>PARAMETERS</span><strong>29.6B</strong><small>vision encoder 포함</small></div>
+        <div><span>CONTEXT</span><strong>1,048,576</strong><small>토큰 · 모델 카드</small></div>
+        <div><span>ATTENTION</span><strong>39 / 13</strong><small>local / global layers</small></div>
+        <div><span>LICENSE</span><strong>Apache 2.0</strong><small>모델 카드 표기</small></div>
+      </section>
+
+      <section id="architecture" class="section architecture-section">
+        <div class="section-heading"><div><p class="eyebrow">01 / ARCHITECTURE</p><h2>52층의 <em>리듬</em></h2><p>로컬·로컬·로컬·글로벌 패턴이 13번 반복됩니다. 레이어를 선택해 역할을 살펴보세요.</p></div><span class="section-number">01—04</span></div>
+        <div class="architecture-layout">
+          <div class="architecture-main panel">
+            <div class="panel-top"><span>TRANSFORMER STACK</span><div class="legend"><span><i class="swatch local"></i>Local</span><span><i class="swatch global"></i>Global</span></div></div>
+            <div id="layer-grid" class="layer-grid" aria-label="52개 레이어 선택"></div>
+            <div class="flow"><span>TEXT TOKENS</span><b>→</b><span>52 × TRANSFORMER</span><b>→</b><span>TEXT OUTPUT</span></div>
+          </div>
+          <aside class="inspector panel" aria-live="polite">
+            <p class="eyebrow">LAYER INSPECTOR</p>
+            <div class="inspector-index" id="layer-number">LAYER 00</div>
+            <h3 id="layer-title">Local attention</h3>
+            <p id="layer-description">선택한 레이어의 주의 범위를 확인하세요.</p>
+            <div class="inspector-facts"><div><span>ATTENTION WINDOW</span><strong id="layer-window">2,048 tokens</strong></div><div><span>Q / KV HEADS</span><strong>32 / 2</strong></div><div><span>PATTERN</span><strong>LLLG × 13</strong></div></div>
+            <p class="fine">레이어 배치는 모델 카드의 반복 패턴을 도식화했습니다. 가중치의 실제 텐서 배치는 표시하지 않습니다.</p>
+          </aside>
+        </div>
+        <div class="feature-row"><article><span>INPUT 01</span><h3>Text</h3><p>200K BPE 토큰과 2,048개 특수 토큰을 사용하는 텍스트 경로.</p></article><article><span>INPUT 02</span><h3>Vision</h3><p>약 1.8B 파라미터의 ViT-G/14 perception encoder가 이미지·비디오 입력을 담당합니다.</p></article><article><span>OUTPUT</span><h3>Text</h3><p>출력은 텍스트입니다. 이미지나 비디오 생성 모델로 소개하지 않습니다.</p></article></div>
+      </section>
+
+      <section id="files" class="section files-section">
+        <div class="section-heading"><div><p class="eyebrow">02 / CHECKPOINT LEDGER</p><h2>양자화별 <em>파일 크기</em></h2><p>Hugging Face 파일 API에서 확인한 바이트 수입니다. 가중치 크기와 실제 실행 메모리는 다릅니다.</p></div><span class="section-number">02—04</span></div>
+        <div class="files-layout">
+          <div class="panel file-panel"><div class="panel-top"><span>GGUF FILE INVENTORY</span><div class="filter-group" role="group" aria-label="파일 종류"><button class="filter active" data-kind="model" aria-pressed="true">본체</button><button class="filter" data-kind="projector" aria-pressed="false">비전 projector</button><button class="filter" data-kind="drafter" aria-pressed="false">DFlash</button></div></div><div class="table-wrap"><table><thead><tr><th>FILE / QUANT</th><th>SIZE</th><th>ROLE</th><th>LINK</th></tr></thead><tbody id="file-rows"></tbody></table></div><div class="table-foot"><span id="file-count"></span><span id="revision"></span></div></div>
+          <aside class="memory-card panel"><p class="eyebrow">RUN LOCALLY</p><h3>작게 시작하고<br><em>여유를 남기세요.</em></h3><p>Unsloth의 짧은 대화 기준 추정치는 4비트에 약 17 GB의 RAM+VRAM입니다. 선택한 GGUF 바이트 수에 KV 캐시, projector, 실행 오버헤드가 더해집니다.</p><label for="memory-input">사용 가능한 RAM + VRAM <span id="memory-value">24 GB</span></label><input id="memory-input" type="range" min="8" max="64" value="24" step="1"><div class="memory-track"><span>8 GB</span><span>64 GB</span></div><div id="memory-result" class="memory-result"></div><p class="fine">단순 참고 표시입니다. 실제 구동 여부는 런타임, 컨텍스트 길이, GPU 오프로딩, 비전 projector와 KV 캐시에 따라 달라집니다. 1M 전체 문맥은 훨씬 많은 메모리가 필요합니다.</p></aside>
+        </div>
+      </section>
+
+      <section id="benchmarks" class="section benchmark-section"><div class="section-heading"><div><p class="eyebrow">03 / REPORTED EVALUATION</p><h2>발표된 <em>평가</em></h2><p>아래 값은 Meta 모델 카드의 원본 모델 평가입니다. 이 저장소의 GGUF 파일을 직접 재평가한 수치가 아닙니다.</p></div><span class="section-number">03—04</span></div><div class="benchmark-grid"><article class="benchmark panel"><span>AGENTIC CODING</span><strong>74.1</strong><h3>DeepSWE v1.1</h3><p>mini_swe_agent_v2 · xhigh reasoning</p><div class="bar"><i style="width:74.1%"></i></div></article><article class="benchmark panel"><span>TERMINAL AGENT</span><strong>34.9</strong><h3>Terminal-Bench 4.1</h3><p>모델 카드 보고 수치 · xhigh reasoning</p><div class="bar"><i style="width:34.9%"></i></div></article><article class="benchmark panel"><span>MULTIMODAL</span><strong>80</strong><h3>MMMU Pro</h3><p>모델 카드 보고 수치 · 원본 모델</p><div class="bar"><i style="width:80%"></i></div></article></div><p class="fine benchmark-note">벤치마크의 측정 조건과 비교 대상은 원본 모델 카드에서 확인하세요. 양자화, 런타임, 프롬프트 설정에 따라 결과가 달라질 수 있습니다.</p></section>
+
+      <section id="sources" class="section sources-section"><div class="section-heading"><div><p class="eyebrow">04 / PROVENANCE</p><h2>수치의 <em>출처</em></h2><p>이 페이지의 사실, 파일 크기, 추정치를 구분해 기록했습니다.</p></div><span class="section-number">04—04</span></div><div class="sources-grid"><a class="source-card" href="https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF" target="_blank" rel="noopener noreferrer"><span>01 / MODEL CARD</span><h3>Unsloth GGUF</h3><p>모델 설명, 구조, 사용법, 메모리 추정치.</p><b>열기 ↗</b></a><a class="source-card" href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B" target="_blank" rel="noopener noreferrer"><span>02 / ORIGINAL MODEL</span><h3>Meta model card</h3><p>원본 모델의 사양, 평가와 사용 조건.</p><b>열기 ↗</b></a><a class="source-card" href="https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/tree/main" target="_blank" rel="noopener noreferrer"><span>03 / FILE INVENTORY</span><h3>GGUF files</h3><p>파일명과 크기. 이 사이트는 revision을 고정한 JSON 스냅샷을 사용합니다.</p><b>열기 ↗</b></a></div><div class="source-note"><span>METHOD NOTE</span><p>카드의 29.6B에는 vision encoder가 포함됩니다. 메모리 추정치는 짧은 대화 기준이며 파일 크기와 합산 가능한 확정 사양이 아닙니다. 본 페이지의 52개 블록은 설명용 도식입니다.</p></div></section>
+    </main>
+    <footer><span>✦ MUSE GLIMMER 1.5 / MODEL ATLAS</span><span>Independent visualization · <a href="https://github.com/dogebi/muse-glimmer-15-atlas">Source on GitHub ↗</a></span></footer>
+  </div>
+</body>
+</html>
