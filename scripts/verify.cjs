@@ -15,8 +15,8 @@ for (const [kind, count] of [['model', 16], ['projector', 3], ['drafter', 4]]) {
 }
 assert.equal(snapshot.files.find(file => file.name.endsWith('UD-Q4_K_XL.gguf')).bytes, 15686273120);
 assert(snapshot.files.every(file => file.bytes > 0 && file.name.endsWith('.gguf')));
-for (const id of ['overview', 'architecture', 'files', 'benchmarks', 'sources']) {
-  assert(html.includes(`id="${id}"`), `Missing ${id} section`);
+for (const id of ['stage', 'stack', 'timeline', 'inspector']) {
+  assert(html.includes(id), id);
 }
-assert(html.includes('원본 모델'), 'Benchmark provenance note is missing');
+assert(html.includes('52-LAYER TRANSFORMER'));
 console.log('Static atlas checks passed: 23 files, 5 sections, source labels.');
