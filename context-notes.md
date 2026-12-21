@@ -8,3 +8,4 @@
 - API의 23개 GGUF 파일은 본체 16개, projector 3개, drafter 4개다. 파일 바이트 수는 API 스냅샷이며 실제 상주시 메모리가 아니다.
 - 카드의 벤치마크는 원본 모델 결과다. GGUF 양자화별 결과로 오해하지 않도록 분리한다.
 - npm test 통과. Playwright Chromium에서 52개 레이어, 본체 16개·projector 3개 표시, global 레이어 선택, 모바일 가로 오버플로 없음, JavaScript 오류 없음 확인.
+- dogebi/muse-glimmer-15-atlas 공개 저장소 생성 및 main 푸시. GitHub Pages main 루트 활성화. https://dogebi.github.io/muse-glimmer-15-atlas/ HTTP 200, Pages built, 배포된 페이지에서 본체 16개·DFlash 4개 및 JS 오류 없음 확인.
