@@ -33,7 +33,98 @@ const inspectorLabels = {
     "EVIDENCE / PROVENANCE": "根拠 / 出典"
   }
 };
-function renderInspector(){const el=document.querySelector('#inspector');if(tab==='inspect'){el.innerHTML=`<div class="inspect-path">TRANSFORMER / ${String(selected).padStart(2,'0')}</div><h2>${isGlobal(selected)?words[language].global:words[language].local} attention</h2><p>${isGlobal(selected)?words[language].globalCopy:words[language].localCopy}</p><div class="fact"><span>ATTENTION WINDOW</span><b>${isGlobal(selected)?'Full context':'2,048 tokens'}</b></div><div class="fact"><span>QUERY / KV HEADS</span><b>32 / 2</b></div><div class="fact"><span>POSITION ENCODING</span><b>RoPE · θ 500,000</b></div><div class="fact"><span>REPEAT PATTERN</span><b>LLLG × 13</b></div><p class="note">층 배열은 모델 카드에 기술된 패턴을 시각화합니다. 실제 텐서 배치를 그린 그림은 아닙니다.</p>`}else if(tab==='guide'){el.innerHTML='<div class="inspect-path">' + inspectorLabels[language]["MODEL GUIDE"] + '</div><h2>모델 개요</h2><p>Muse Glimmer 1.5는 텍스트·이미지·비디오를 입력받는 약 29.6B dense 모델입니다. 출력은 텍스트입니다.</p><div class="fact"><span>VISION ENCODER</span><b>ViT-G/14 · ~1.8B</b></div><div class="fact"><span>VOCABULARY</span><b>202,048 tokens</b></div><div class="fact"><span>MAX VISUAL TOKENS</span><b>4,096 / image</b></div><div class="fact"><span>CONTEXT</span><b>1,048,576 tokens</b></div>'}else if(tab==='bench'){el.innerHTML='<div class="inspect-path">' + inspectorLabels[language]["PUBLISHER REPORTED"] + '</div><h2>모델 카드 평가</h2><p>Meta가 원본 모델의 xhigh reasoning 설정으로 보고한 수치입니다.</p>'+[['DeepSWE v1.1','74.1'],['Terminal-Bench 4.1','34.9'],['MMMU Pro','80'],['VideoMME v2','66.0']].map(([a,b])=>`<div class="bench-row"><span>${a}</span><b>${b}</b></div>`).join('')+'<p class="note">GGUF 양자화별로 독립 측정한 결과는 아닙니다.</p>'}else{el.innerHTML='<div class="inspect-path">' + inspectorLabels[language]["EVIDENCE / PROVENANCE"] + '</div><h2>출처와 방법</h2><p>모델 사양은 Meta와 Unsloth 모델 카드, 파일 크기는 고정 revision의 Hugging Face API에서 가져왔습니다.</p><div class="fact"><span>HF REVISION</span><b>'+(snapshot?.revision.slice(0,12) ?? '?')+'</b></div><a class="source-link" href="'+MODEL_PAGE+'" target="_blank" rel="noopener">Unsloth GGUF 모델 카드 ↗</a><a class="source-link" href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B" target="_blank" rel="noopener">Meta 원본 모델 카드 ↗</a><p class="note">파일 크기와 RAM/VRAM 요구량은 서로 다른 값입니다. 4비트 약 17 GB는 짧은 대화용 게시자 추정입니다.</p>'}}
+const inspectorCopy = {
+  "ko": {
+    "guideCopy": "약 296억 파라미터의 밀집 모델입니다. 텍스트, 이미지, 동영상을 입력받아 텍스트를 출력합니다.",
+    "vision": "비전 인코더",
+    "vocab": "어휘 크기",
+    "visual": "최대 시각 토큰",
+    "context": "문맥 길이",
+    "tokens": "토큰",
+    "perImage": "이미지당",
+    "benchCopy": "Meta가 원본 모델을 xhigh 추론 설정으로 평가한 점수입니다.",
+    "quantNote": "GGUF 양자화별 성능은 별도로 측정하지 않았습니다.",
+    "sourceCopy": "모델 사양은 Meta와 Unsloth의 모델 카드에서, 파일 크기는 고정 리비전의 Hugging Face API에서 가져왔습니다.",
+    "revision": "HF 리비전",
+    "unsloth": "Unsloth GGUF 모델 카드",
+    "meta": "Meta 원본 모델 카드",
+    "memory": "파일 크기와 실행 메모리는 다릅니다. Unsloth는 4비트 모델로 짧게 대화하는 데 약 17 GB가 필요하다고 추정했습니다."
+  },
+  "en": {
+    "guideCopy": "This dense model has about 29.6 billion parameters. It accepts text, images, and video and produces text.",
+    "vision": "Vision encoder",
+    "vocab": "Vocabulary size",
+    "visual": "Maximum visual tokens",
+    "context": "Context length",
+    "tokens": "tokens",
+    "perImage": "per image",
+    "benchCopy": "Meta reported these scores for the original model using the xhigh reasoning setting.",
+    "quantNote": "The GGUF quantizations were not evaluated separately.",
+    "sourceCopy": "Specifications come from the Meta and Unsloth model cards. File sizes come from a pinned Hugging Face API revision.",
+    "revision": "HF revision",
+    "unsloth": "Unsloth GGUF model card",
+    "meta": "Meta original model card",
+    "memory": "File size differs from runtime memory. Unsloth estimates about 17 GB for short chats with 4-bit weights."
+  },
+  "zh": {
+    "guideCopy": "这是一款约有 296 亿参数的稠密模型，支持文本、图像和视频输入，输出文本。",
+    "vision": "视觉编码器",
+    "vocab": "词表大小",
+    "visual": "最大视觉词元数",
+    "context": "上下文长度",
+    "tokens": "词元",
+    "perImage": "每张图像",
+    "benchCopy": "这些分数来自 Meta 使用 xhigh 推理设置对原始模型的评测。",
+    "quantNote": "各 GGUF 量化版本未单独评测。",
+    "sourceCopy": "模型规格来自 Meta 和 Unsloth 的模型卡，文件大小来自固定修订版本的 Hugging Face API。",
+    "revision": "HF 修订版本",
+    "unsloth": "Unsloth GGUF 模型卡",
+    "meta": "Meta 原始模型卡",
+    "memory": "文件大小与运行内存不同。Unsloth 估计，使用 4 位权重进行短对话约需 17 GB。"
+  },
+  "ja": {
+    "guideCopy": "約296億パラメータの密モデルです。テキスト、画像、動画を入力し、テキストを出力します。",
+    "vision": "視覚エンコーダー",
+    "vocab": "語彙サイズ",
+    "visual": "最大視覚トークン数",
+    "context": "コンテキスト長",
+    "tokens": "トークン",
+    "perImage": "画像1枚あたり",
+    "benchCopy": "Metaが元のモデルをxhigh推論設定で評価したスコアです。",
+    "quantNote": "GGUFの量子化形式ごとの評価は行っていません。",
+    "sourceCopy": "モデル仕様はMetaとUnslothのモデルカード、ファイルサイズは固定リビジョンのHugging Face APIを参照しています。",
+    "revision": "HFリビジョン",
+    "unsloth": "Unsloth GGUFモデルカード",
+    "meta": "Metaの元モデルのカード",
+    "memory": "ファイルサイズと実行時メモリは異なります。Unslothは4ビットの重みで短い会話をする場合、約17 GBが必要と見積もっています。"
+  }
+};
+function renderInspector(){const el=document.querySelector('#inspector');if(tab==='inspect'){el.innerHTML=`<div class="inspect-path">TRANSFORMER / ${String(selected).padStart(2,'0')}</div><h2>${isGlobal(selected)?words[language].global:words[language].local} attention</h2><p>${isGlobal(selected)?words[language].globalCopy:words[language].localCopy}</p><div class="fact"><span>ATTENTION WINDOW</span><b>${isGlobal(selected)?'Full context':'2,048 tokens'}</b></div><div class="fact"><span>QUERY / KV HEADS</span><b>32 / 2</b></div><div class="fact"><span>POSITION ENCODING</span><b>RoPE · θ 500,000</b></div><div class="fact"><span>REPEAT PATTERN</span><b>LLLG × 13</b></div><p class="note">층 배열은 모델 카드에 기술된 패턴을 시각화합니다. 실제 텐서 배치를 그린 그림은 아닙니다.</p>`;
+    return;
+  }
+  const labels = inspectorLabels[language];
+  const copy = inspectorCopy[language];
+  const titles = words[language];
+  const heading = (label, title) => '<div class="inspect-path">'+labels[label]+'</div><h2>'+title+'</h2>';
+  const fact = (label, value) => '<div class="fact"><span>'+label+'</span><b>'+value+'</b></div>';
+  if (tab === 'guide') {
+    el.innerHTML = heading('MODEL GUIDE', titles.guideTitle) + '<p>'+copy.guideCopy+'</p>'
+      + fact(copy.vision, 'ViT-G/14 / ~1.8B') + fact(copy.vocab, '202,048 '+copy.tokens)
+      + fact(copy.visual, '4,096 / '+copy.perImage) + fact(copy.context, '1,048,576 '+copy.tokens);
+  } else if (tab === 'bench') {
+    el.innerHTML = heading('PUBLISHER REPORTED', titles.benchTitle) + '<p>'+copy.benchCopy+'</p>'
+      + [['DeepSWE v1.1','74.1'],['Terminal-Bench 4.1','34.9'],['MMMU Pro','80'],['VideoMME v2','66.0']]
+          .map(([name,score]) => '<div class="bench-row"><span>'+name+'</span><b>'+score+'</b></div>').join('')
+      + '<p class="note">'+copy.quantNote+'</p>';
+  } else {
+    el.innerHTML = heading('EVIDENCE / PROVENANCE', titles.sourceTitle) + '<p>'+copy.sourceCopy+'</p>'
+      + fact(copy.revision, snapshot?.revision.slice(0,12) ?? '...')
+      + '<a class="source-link" href="'+MODEL_PAGE+'" target="_blank" rel="noopener">'+copy.unsloth+' &#8599;</a>'
+      + '<a class="source-link" href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B" target="_blank" rel="noopener">'+copy.meta+' &#8599;</a>'
+      + '<p class="note">'+copy.memory+'</p>';
+  }
+}
+
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));function setView(v){view=v;document.querySelectorAll('.view-tabs button,.rail-special').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelector('#stage').dataset.view=v;const names={overview:'Muse Glimmer 1.5 Architecture',files:'GGUF Checkpoint Ledger',bench:'Reported Benchmarks',sources:'Evidence and Sources',vision:'Vision Encoder'};document.querySelector('#scene-title').innerHTML=names[v]||names.overview;tab=v==='bench'?'bench':v==='sources'?'sources':v==='files'?'guide':'inspect';renderInspector()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderInspector()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.layer').forEach((x,i)=>x.classList.toggle('dim',mode!=='all'&&((mode==='global')!==isGlobal(i+1))))});
