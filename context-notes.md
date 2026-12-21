@@ -9,3 +9,5 @@
 - 카드의 벤치마크는 원본 모델 결과다. GGUF 양자화별 결과로 오해하지 않도록 분리한다.
 - npm test 통과. Playwright Chromium에서 52개 레이어, 본체 16개·projector 3개 표시, global 레이어 선택, 모바일 가로 오버플로 없음, JavaScript 오류 없음 확인.
 - dogebi/muse-glimmer-15-atlas 공개 저장소 생성 및 main 푸시. GitHub Pages main 루트 활성화. https://dogebi.github.io/muse-glimmer-15-atlas/ HTTP 200, Pages built, 배포된 페이지에서 본체 16개·DFlash 4개 및 JS 오류 없음 확인.
+
+같은 계정의 deepseek-flash-1214-teardown 스타일과 테마를 재사용하고 한국어 본문에 맞춰 상단 링크를 구성했다.
